@@ -9,7 +9,10 @@ from setuptools import setup
 version = "1.1.4"
 
 if sys.argv[-1] == 'publish':
-    os.system('python setup.py sdist upload -r pypi')
+    # Prefer modern packaging tools when available.
+    rc = os.system('python -m build && twine upload dist/*')
+    if rc != 0:
+        sys.exit(rc >> 8 if rc > 255 else rc)
     sys.exit()
 
 if sys.argv[-1] == 'tag':
@@ -29,6 +32,7 @@ setup(
     download_url='https://github.com/jonhadfield/python-hosts/tarball/{0}'.format(version),
     description='A hosts file manager library written in python',
     long_description=readme,
+    long_description_content_type='text/markdown',
     packages=['python_hosts'],
     platforms='any',
     license='MIT',

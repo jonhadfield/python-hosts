@@ -46,8 +46,19 @@ htmlcov/
 .cache
 nosetests.xml
 coverage.xml
+pytest.xml
 *,cover
 .pytest_cache/
+
+# Local secrets and tooling
+.pypirc
+.python-version
+
+# Local scratch / build leftovers
+tmpwheel/
+hosts_test
+myhosts
+python_hosts.hosts.html
 
 # Translations
 *.mo

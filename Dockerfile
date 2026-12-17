@@ -1,4 +1,4 @@
-FROM python:latest
+FROM python:3.12-slim
 
 WORKDIR /usr/src/app
 
@@ -8,4 +8,4 @@ RUN python3 -m pip install --no-cache-dir -r test-requirements.txt
 
 COPY . .
 
-ENTRYPOINT /usr/local/bin/python
+ENTRYPOINT ["/usr/local/bin/python"]
