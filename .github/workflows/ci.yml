@@ -8,25 +8,27 @@ jobs:
     container: coatldev/six:latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
       # Ref: https://github.com/actions/runner/issues/652
       - name: Install dependencies (with no caching)
         run: |
-          pip install "cython<3.0.0" wheel
+          python -m pip install --no-cache-dir "pip<21" "setuptools<45" wheel
+          pip install "cython<3.0.0"
           pip install "pyyaml==5.4.1" --no-build-isolation
-          python -m pip install --no-cache-dir --upgrade pip tox
+          python -m pip install --no-cache-dir tox
       - name: Test with tox
         run: tox -e py27
   py3:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
-        python-version: [ "3.8", "3.9", "3.10", "3.11", "pypy3.9" ]
+        python-version: [ "3.9", "3.10", "3.11", "3.12", "pypy3.9" ]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install dependencies
@@ -44,10 +46,10 @@ jobs:
       - name: Lint with ruff
         run: |
           # stop the build if there are Python syntax errors or undefined names
-          ruff --select=E9,F63,F7,F82 --target-version=py37 .
+          ruff check --select=E9,F63,F7,F82 --target-version=py39 python_hosts tests setup.py
           # default set of ruff rules with GitHub Annotations
-          ruff --target-version=py37 .
+          ruff check --target-version=py39 python_hosts tests setup.py
       - name: Test with tox
         run: tox
         env:
-          PLATFORM: ${{ matrix.platform }}
+          PLATFORM: ${{ matrix.os }}

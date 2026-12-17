@@ -8,12 +8,10 @@ These tests specifically target code paths that are not covered by other tests.
 from __future__ import unicode_literals
 import os
 import sys
-import tempfile
 
 import pytest
 
 from python_hosts.hosts import Hosts, HostsEntry
-from python_hosts import exception
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -115,9 +113,7 @@ def test_add_with_force_and_name_duplication(tmpdir):
     hosts_file = tmpdir.mkdir("etc").join("hosts")
     hosts_file.write("192.168.1.1\texample.com example.org\n")
     hosts = Hosts(path=hosts_file.strpath)
-    
-    original_count = hosts.count()
-    
+
     # Add entry with overlapping names and force=True
     new_entry = HostsEntry(entry_type='ipv4', address='192.168.1.100', names=['example.com', 'newname.com'])
     hosts.add([new_entry], force=True)
@@ -206,7 +202,6 @@ def test_utils_edge_cases():
     # Test valid_hostnames with Unicode hostname that fails normalization (lines 88-90)
     # Create a problematic hostname that will trigger the exception handling
     # Mock the normalize_hostname function to raise an exception
-    import sys
     from python_hosts import utils
     original_normalize = utils.normalize_hostname
     
@@ -278,7 +273,7 @@ def test_utils_edge_cases():
 
 def test_remaining_coverage_gaps():
     """Test remaining uncovered lines for 100% coverage."""
-    from python_hosts.unicode_utils import ensure_binary, text_type, binary_type
+    from python_hosts.unicode_utils import ensure_binary, binary_type
     from python_hosts.utils import valid_hostnames
     import sys
     

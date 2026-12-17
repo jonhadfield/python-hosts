@@ -54,7 +54,7 @@ A command line client using python-hosts can be found here: https://github.com/j
 Requirements
 ------------
 
-Tested on Python 2.7 and Python 3.5+, including PyPy variants
+Tested on Python 2.7 and Python 3.9+, including PyPy variants
 
 
 License
