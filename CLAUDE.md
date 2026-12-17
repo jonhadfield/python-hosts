@@ -5,22 +5,22 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Development Commands
 
 ### Testing
-- `python3 -m pytest -vv --cov=python_hosts --cov-report=term-missing --cov-report=xml --cov-report=html --cov-fail-under=90 --cov-branch --junitxml=pytest.xml` - Run tests with coverage (90% minimum)
-- `make test` - Alternative test command (note: currently has incorrect --cov=ipq flag, should be --cov=python_hosts)
-- `python setup.py test` - Legacy test runner using pytest
+- `make test` - Run pytest with coverage for `python_hosts`
+- `PYTHONPATH=. python3 -m pytest -vv --cov=python_hosts --cov-report=term-missing` - Same, without Make
+- CI matrix: Python 2.7 (via `coatldev/six`), 3.10–3.12, and PyPy 3.10 on Ubuntu/macOS/Windows (see `.github/workflows/ci.yml`)
 
 ### Code Quality
-- `ruff check . --ignore E501,F401` - Run linting (ignores line length and unused imports)
-- `make lint` - Alternative lint command
+- `make lint` - Run ruff on `python_hosts`, `tests`, and `setup.py` (pinned in CI to `ruff==0.1.15`)
 
 ### Environment Setup
-- `python3 -m pip install -r test-requirements.txt` - Install test dependencies
-- `make setup` - Setup development environment
+- `make setup` - Install `test-requirements.txt` and ruff
+- `python3 -m pip install -r test-requirements.txt` - Test dependencies only
 
 ### Build and Distribution
-- `python setup.py sdist` - Build source distribution
-- `make build-docker` - Build Docker image
-- `tox` - Run tests across multiple Python versions (2.7, 3.8-3.11)
+- `python -m build` - Build sdist and wheel
+- `python setup.py publish` - Build with `python -m build` then `twine upload`
+- `make build-docker` - Build Docker image (`python:3.12-slim`)
+- `tox` - Local multi-version runs (`py27`, `py310`–`py312` per `tox.ini`)
 
 ### Documentation
 - `cd docs && make html` - Build HTML documentation with Sphinx
@@ -53,8 +53,9 @@ This is a Python library for managing hosts files (`/etc/hosts` on Unix, `C:\Win
 - Validate IPv4/IPv6 addresses and hostnames
 - Handle comments and blank lines
 - Support for duplicate name detection with `allow_name_dupliction` parameter
-- **Unicode Support**: Full Unicode support for hostnames and comments (Python 2.7 & 3.x compatible)
+- **Unicode Support**: Full Unicode support for hostnames and comments (Python 2.7 and 3.10+)
 - **IDN Support**: Automatic conversion of internationalized domain names to ASCII-compatible encoding
+- **UTF-8 BOM**: Hosts file reads use `utf-8-sig` so a leading BOM is harmless
 
 ### Module Structure
 - `python_hosts/hosts.py` - Main classes (`Hosts`, `HostsEntry`)

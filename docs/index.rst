@@ -3,7 +3,7 @@ python-hosts
 ============
 
 A Python library for managing hosts files on Unix and Windows, compatible with
-Python 2.7 and modern Python 3.
+Python 2.7 and Python 3.10+ (including PyPy).
 
 Getting started
 ---------------
