@@ -7,7 +7,7 @@ import sys
 
 from setuptools import setup
 from setuptools.command.test import test as TestCommand
-version = "1.1.3"
+version = "1.1.4"
 
 if sys.argv[-1] == 'publish':
     os.system('python setup.py sdist upload -r pypi')

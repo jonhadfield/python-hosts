@@ -1,9 +1,10 @@
 Changelog
 =========
 
-1.1.4 (unreleased)
+1.1.4
 
 - Read hosts files with ``utf-8-sig`` so a leading UTF-8 BOM no longer breaks parsing (see #50).
+- CI: support current GitHub runners (Python 3.10–3.12 + PyPy 3.10, explicit Python 2.7 bootstrap).
 
 1.1.3
 
