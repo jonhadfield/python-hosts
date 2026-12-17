@@ -91,6 +91,36 @@ def test_unicode_file_reading(tmpdir):
     assert isinstance(unicode_entry.comment, text_type)
 
 
+def test_utf8_bom_file_reading(tmpdir):
+    """Hosts files with a UTF-8 BOM (common on Windows) must load cleanly."""
+    hosts_file = tmpdir.mkdir("etc").join("hosts")
+    content = u"\ufeff127.0.0.1\tlocalhost\n10.0.0.1\texample.com\n"
+    hosts_file.write(content.encode('utf-8'), mode='wb')
+
+    hosts = Hosts(path=hosts_file.strpath)
+    assert hosts.exists(address='127.0.0.1', names=['localhost'])
+    assert hosts.exists(address='10.0.0.1', names=['example.com'])
+    # BOM must not produce a junk leading name/address
+    for entry in hosts.entries:
+        if entry.address:
+            assert not entry.address.startswith(u'\ufeff')
+        if entry.names:
+            assert not any(name.startswith(u'\ufeff') for name in entry.names)
+
+
+def test_utf8_bom_import_file(tmpdir):
+    """import_file should also strip a UTF-8 BOM."""
+    hosts_file = tmpdir.mkdir("etc").join("hosts")
+    hosts_file.write("127.0.0.1\tlocalhost\n")
+    import_file = tmpdir.mkdir("import").join("extra")
+    bom_content = u"\ufeff192.168.1.1\timported.example\n"
+    import_file.write(bom_content.encode('utf-8'), mode='wb')
+
+    hosts = Hosts(path=hosts_file.strpath)
+    hosts.import_file(import_file.strpath)
+    assert hosts.exists(address='192.168.1.1', names=['imported.example'])
+
+
 def test_unicode_file_writing(tmpdir):
     """Test writing hosts file with Unicode content."""
     hosts_file = tmpdir.mkdir("etc").join("hosts")

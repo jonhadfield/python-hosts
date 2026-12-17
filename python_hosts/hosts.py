@@ -334,10 +334,12 @@ class Hosts(object):
         :return: Counts reflecting the attempted additions
         """
         file_contents = self.get_hosts_by_url(url=url)
-        # Handle both Python 2 and 3 URL content
+        # Handle both Python 2 and 3 URL content; utf-8-sig strips a BOM if present
         if hasattr(file_contents, 'decode'):
-            file_contents = file_contents.decode('utf-8')
+            file_contents = file_contents.decode('utf-8-sig')
         file_contents = ensure_text(file_contents)
+        if file_contents.startswith(u'\ufeff'):
+            file_contents = file_contents.lstrip(u'\ufeff')
         file_contents = file_contents.rstrip().replace('^M', '\n')
         file_contents = file_contents.rstrip().replace('\r\n', '\n')
         lines = file_contents.split('\n')
@@ -373,7 +375,7 @@ class Hosts(object):
         invalid_count = 0
         if is_readable(import_file_path):
             import_entries = []
-            with safe_open(import_file_path, 'r', encoding='utf-8') as infile:
+            with safe_open(import_file_path, 'r', encoding='utf-8-sig') as infile:
                 for line in infile:
                     # Ensure line is Unicode text
                     line = ensure_text(line)
@@ -538,7 +540,8 @@ class Hosts(object):
         :return: None
         """
         try:
-            with safe_open(self.path, 'r', encoding='utf-8') as hosts_file:
+            # utf-8-sig skips a leading UTF-8 BOM (common on Windows editors)
+            with safe_open(self.path, 'r', encoding='utf-8-sig') as hosts_file:
                 hosts_entries = [line for line in hosts_file]
                 for hosts_entry in hosts_entries:
                     # Ensure line is Unicode text

@@ -1,6 +1,10 @@
 Changelog
 =========
 
+1.1.4 (unreleased)
+
+- Read hosts files with ``utf-8-sig`` so a leading UTF-8 BOM no longer breaks parsing (see #50).
+
 1.1.3
 
 - Fix duplicate name/address detection within a single `add()` call.
