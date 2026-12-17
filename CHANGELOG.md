@@ -1,6 +1,12 @@
 Changelog
 =========
 
+1.1.5
+
+- Packaging: fix ``description_file`` metadata, drop deprecated setuptools test hooks, and publish via ``build`` + ``twine``.
+- Tooling: add project ``Makefile``, ignore local secrets/artifacts, pin Docker to ``python:3.12-slim``.
+- CI/docs: refresh CodeQL/stale Actions, bump checkout to v5, remove Travis/Shippable, align support-matrix docs.
+
 1.1.4
 
 - Read hosts files with ``utf-8-sig`` so a leading UTF-8 BOM no longer breaks parsing (see #50).

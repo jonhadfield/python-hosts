@@ -6,7 +6,7 @@ import os
 import sys
 
 from setuptools import setup
-version = "1.1.4"
+version = "1.1.5"
 
 if sys.argv[-1] == 'publish':
     # Prefer modern packaging tools when available.
