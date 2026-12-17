@@ -258,7 +258,8 @@ def test_hosts_repr(tmpdir):
     repr_str = repr(hosts)
     # Check that the representation contains the essential information
     assert "Hosts(path=" in repr_str
-    assert hosts_file.strpath in repr_str
+    # On Windows, repr() escapes backslashes in the path string
+    assert hosts.path in repr_str or hosts.path.replace('\\', '\\\\') in repr_str
     assert "HostsEntry" in repr_str
     assert "entry_type=" in repr_str
     assert "ipv4" in repr_str
