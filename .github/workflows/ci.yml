@@ -8,7 +8,7 @@ jobs:
     container: coatldev/six:3.12
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       # Ref: https://github.com/actions/runner/issues/652
       # coatldev/six ships both interpreters; `python` is 3.x, so call 2.7 explicitly.
       - name: Install dependencies (with no caching)
