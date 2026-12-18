@@ -1,63 +1,78 @@
-python-hosts
-========
-[![codecov](https://codecov.io/gh/jonhadfield/python-hosts/branch/devel/graph/badge.svg)](https://codecov.io/gh/jonhadfield/python-hosts) [![Docs](https://img.shields.io/badge/docs-latest-brightgreen.svg?style=flat)](http://python-hosts.readthedocs.org/en/latest/)
+# python-hosts
 
+[![PyPI version](https://img.shields.io/pypi/v/python-hosts.svg)](https://pypi.org/project/python-hosts/)
+[![Python versions](https://img.shields.io/pypi/pyversions/python-hosts.svg)](https://pypi.org/project/python-hosts/)
+[![License](https://img.shields.io/pypi/l/python-hosts.svg)](LICENSE.txt)
+[![Docs](https://img.shields.io/readthedocs/python-hosts.svg)](https://python-hosts.readthedocs.io/)
+[![codecov](https://codecov.io/gh/jonhadfield/python-hosts/branch/devel/graph/badge.svg)](https://codecov.io/gh/jonhadfield/python-hosts)
 
-This is a python library for managing a hosts file.
-It enables you to add and remove entries, import them from a file or URL and
-query existing entries. Utility functions have been streamlined for easier
-maintenance.
-Requires Python 3.10 or newer.
+A Python library for reading, writing, and querying hosts files on Unix and Windows.
 
-Documentation
--------------
-The docs are hosted on RTD (Read The Docs) here:  
-<http://python-hosts.readthedocs.org/en/latest/index.html>.
+Add or remove entries, import from a file or URL, merge names, and work with IPv4/IPv6 — including Unicode hostnames (IDN) and UTF-8 BOM-safe reads.
 
-Changelog available [here](CHANGELOG.md).
+**Requires Python 3.10+**
 
-Installation
-------------
+## Features
+
+- Read and write the system hosts file (or any path you choose)
+- Add, remove, query, and merge host entries
+- Import entries from local files or URLs
+- IPv4 and IPv6 validation
+- Unicode / IDN hostname normalisation
+- Cross-platform: Linux, macOS, and Windows
+
+## Install
+
+```bash
 pip install python-hosts
+```
 
-Example usage
-------------
-Create a ``Hosts`` instance and add an entry::
+## Quick start
 
-    from python_hosts import Hosts, HostsEntry
-    hosts = Hosts(path='hosts_test')
-    new_entry = HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['www.example.com', 'example'])
-    hosts.add([new_entry])
-    hosts.write()
+```python
+from python_hosts import Hosts, HostsEntry
 
-Import entries from a URL or file::
+hosts = Hosts()  # uses the platform default hosts path
 
-    hosts.import_url('https://example.com/hosts')
-    hosts.import_file('extra_hosts')
-    hosts.write()
+hosts.add([
+    HostsEntry(
+        entry_type='ipv4',
+        address='1.2.3.4',
+        names=['www.example.com', 'example'],
+    )
+])
+hosts.write()
+```
 
-Remove or query entries::
+Import from a file or URL:
 
-    hosts.remove_all_matching(name='example')
-    hosts.exists(address='1.2.3.4')
+```python
+hosts.import_file('extra_hosts')
+hosts.import_url('https://example.com/hosts')
+hosts.write()
+```
 
-Entries can also be merged with existing ones::
+Query, merge, or remove:
 
-    new_entry = HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['alias'])
-    hosts.add([new_entry], merge_names=True)
+```python
+hosts.exists(address='1.2.3.4')
+hosts.remove_all_matching(name='example')
 
-CLI
----
-A command line client using python-hosts can be found here: https://github.com/jonhadfield/hostman
+hosts.add([
+    HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['alias'])
+], merge_names=True)
+hosts.write()
+```
 
+## Documentation
 
-Requirements
-------------
+- Full docs: [python-hosts.readthedocs.io](https://python-hosts.readthedocs.io/)
+- Changelog: [CHANGELOG.md](CHANGELOG.md)
 
-Tested on Python 3.10+, including PyPy variants
+## CLI
 
+A command-line client built on this library: [hostman](https://github.com/jonhadfield/hostman)
 
-License
--------
+## License
 
-MIT
+[MIT](LICENSE.txt)

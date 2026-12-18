@@ -28,7 +28,7 @@ setup(
     author_email='jon@lessknown.co.uk',
     url='https://github.com/jonhadfield/python-hosts',
     download_url='https://github.com/jonhadfield/python-hosts/tarball/{0}'.format(version),
-    description='A hosts file manager library written in python',
+    description='A Python library for managing hosts files on Unix and Windows',
     long_description=readme,
     long_description_content_type='text/markdown',
     packages=['python_hosts'],
@@ -50,7 +50,5 @@ setup(
         'Topic :: System :: Networking',
     ],
     python_requires='>=3.10',
-    keywords=(
-        'hosts, python, network'
-    ),
+    keywords='hosts, hosts-file, networking, dns, ipv4, ipv6, python',
 )
