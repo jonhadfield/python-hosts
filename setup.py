@@ -1,12 +1,10 @@
 #!/usr/bin/env python
-from __future__ import absolute_import
 
-import io
 import os
 import sys
 
 from setuptools import setup
-version = "1.1.5"
+version = "2.0.0"
 
 if sys.argv[-1] == 'publish':
     # Prefer modern packaging tools when available.
@@ -20,7 +18,7 @@ if sys.argv[-1] == 'tag':
     os.system("git push --tags")
     sys.exit()
 
-with io.open('README.md', encoding='utf-8') as readme_file:
+with open('README.md', encoding='utf-8') as readme_file:
     readme = readme_file.read()
 
 setup(
@@ -38,8 +36,6 @@ setup(
     license='MIT',
     classifiers=[
         'Programming Language :: Python',
-        'Programming Language :: Python :: 2',
-        'Programming Language :: Python :: 2.7',
         'Programming Language :: Python :: 3',
         'Programming Language :: Python :: 3.10',
         'Programming Language :: Python :: 3.11',
@@ -53,7 +49,7 @@ setup(
         'Topic :: System :: Operating System',
         'Topic :: System :: Networking',
     ],
-    python_requires='>=2.7, !=3.0.*, !=3.1.*, !=3.2.*, !=3.3.*, !=3.4.*, !=3.5.*, !=3.6.*, !=3.7.*, !=3.8.*, !=3.9.*',
+    python_requires='>=3.10',
     keywords=(
         'hosts, python, network'
     ),

@@ -17,11 +17,8 @@ TEST_FILES_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '
 
 def local_test_file_url(filename):
     """Return a file:// URL for a file under test_files/ (works offline)."""
+    from urllib.request import pathname2url
     path = os.path.abspath(os.path.join(TEST_FILES_DIR, filename))
-    try:
-        from urllib.request import pathname2url
-    except ImportError:  # Python 2
-        from urllib import pathname2url
     return 'file:' + pathname2url(path)
 
 

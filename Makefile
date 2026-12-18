@@ -11,8 +11,8 @@ test:
 	PYTHONPATH=. python3 -m pytest -vv --cov=python_hosts --cov-report=term-missing --cov-report=xml --junitxml=pytest.xml
 
 lint:
-	ruff check --select=E9,F63,F7,F82 --target-version=py39 python_hosts tests setup.py
-	ruff check --target-version=py39 python_hosts tests setup.py
+	ruff check --select=E9,F63,F7,F82 --target-version=py310 python_hosts tests setup.py
+	ruff check --target-version=py310 python_hosts tests setup.py
 
 build-docker:
 	docker buildx build -f Dockerfile . -t python-hosts

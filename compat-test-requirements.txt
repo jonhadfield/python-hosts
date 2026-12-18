@@ -1,5 +1,0 @@
-Counter
-importlib
-pytest
-pytest-cov
-PyYAML==5.4

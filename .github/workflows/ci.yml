@@ -3,27 +3,12 @@ name: python_hosts
 on: [push]
 
 jobs:
-  py27:
-    runs-on: ubuntu-latest
-    container: coatldev/six:3.12
-    steps:
-      - name: Checkout repo
-        uses: actions/checkout@v5
-      # Ref: https://github.com/actions/runner/issues/652
-      # coatldev/six ships both interpreters; `python` is 3.x, so call 2.7 explicitly.
-      - name: Install dependencies (with no caching)
-        run: |
-          python2.7 -m pip install --no-cache-dir "pip<21" "setuptools<45" "wheel<0.38" "packaging<21"
-          python2.7 -m pip install --no-cache-dir "tox<4" "virtualenv<20.22.0"
-      - name: Test with tox
-        run: python2.7 -m tox -e py27
   py3:
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ ubuntu-latest, macos-latest, windows-latest ]
-        # 3.9 is no longer published for ubuntu-latest (26.04)
         python-version: [ "3.10", "3.11", "3.12", "pypy3.10" ]
     steps:
       - uses: actions/checkout@v5
@@ -40,14 +25,13 @@ jobs:
           pip install -r test-requirements.txt
       - name: Install ruff
         run: |
-          # Pin so CI does not pick up new rule defaults that fight Py2-compatible code
           pip install "ruff==0.1.15"
       - name: Lint with ruff
         run: |
           # stop the build if there are Python syntax errors or undefined names
-          ruff check --select=E9,F63,F7,F82 --target-version=py39 python_hosts tests setup.py
+          ruff check --select=E9,F63,F7,F82 --target-version=py310 python_hosts tests setup.py
           # default set of ruff rules with GitHub Annotations
-          ruff check --target-version=py39 python_hosts tests setup.py
+          ruff check --target-version=py310 python_hosts tests setup.py
       - name: Test with tox
         run: tox
         env:

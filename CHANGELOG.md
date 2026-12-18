@@ -1,6 +1,17 @@
 Changelog
 =========
 
+2.0.0
+
+- **Breaking:** Drop Python 2.7 support; require Python 3.10+.
+- Remove the ``unicode_utils`` compatibility layer (``ensure_text``,
+  ``ensure_binary``, ``safe_open``, ``native_string``, and related shims).
+- Keep ``normalize_hostname`` / ``normalize_comment`` in ``utils`` (and package
+  exports) for IDN and comment normalisation.
+- Simplify file I/O and URL fetching for Python 3 only; drop ``urllib2`` and
+  ``__unicode__`` bridges.
+- CI/tox: remove the Python 2.7 job and ``enum-compat`` / orphan compat pins.
+
 1.1.5
 
 - Packaging: fix ``description_file`` metadata, drop deprecated setuptools test hooks, and publish via ``build`` + ``twine``.

@@ -11,21 +11,15 @@ based machine respectively. Each entry being represented as an instance
 of the HostsEntry class.
 """
 
-from __future__ import absolute_import, unicode_literals
 import sys
+from urllib.request import urlopen
 
-try:
-    from urllib.request import urlopen
-except ImportError:  # pragma: no cover
-    from urllib2 import urlopen
 from python_hosts.utils import (is_ipv4, is_ipv6, is_readable, valid_hostnames,
-                                dedupe_list)
+                                dedupe_list, normalize_hostname,
+                                normalize_comment)
 from python_hosts.exception import (InvalidIPv6Address, InvalidIPv4Address,
                                     InvalidComment, InvalidHostsEntry,
                                     UnableToWriteHosts)
-from python_hosts.unicode_utils import (ensure_text, safe_open, native_string,
-                                        normalize_hostname, normalize_comment,
-                                        string_types)
 
 
 class HostsEntry(object):
@@ -66,12 +60,11 @@ class HostsEntry(object):
             if not is_ipv6(address):
                 raise InvalidIPv6Address()
 
-        # Normalize all string inputs to Unicode
-        self.entry_type = ensure_text(entry_type) if entry_type else entry_type
-        self.address = ensure_text(address) if address else address
+        self.entry_type = entry_type
+        self.address = address
         self.comment = normalize_comment(comment) if comment else comment
-        
-        # Normalize hostnames to Unicode and handle IDN
+
+        # Normalize hostnames and handle IDN
         if names:
             self.names = [normalize_hostname(name) for name in names]
         else:
@@ -89,7 +82,7 @@ class HostsEntry(object):
                    self.comment
                    )
 
-    def __unicode__(self):
+    def __str__(self):
         if self.entry_type in ('ipv4', 'ipv6'):
             return "TYPE={0}, ADDR={1}, NAMES={2}, COMMENT={3}".format(
                 self.entry_type,
@@ -104,10 +97,6 @@ class HostsEntry(object):
             return "TYPE = {0}".format(self.entry_type)
         return ''
 
-    def __str__(self):
-        # Py2 __str__ must return bytes; non-ASCII Unicode raises EncodeError
-        return native_string(self.__unicode__())
-
     @staticmethod
     def get_entry_type(hosts_entry=None):
         """
@@ -115,9 +104,7 @@ class HostsEntry(object):
         :param hosts_entry: A line from the hosts file
         :return: 'comment' | 'blank' | 'ipv4' | 'ipv6'
         """
-        if hosts_entry and isinstance(hosts_entry, string_types):
-            # Ensure the entry is Unicode text
-            hosts_entry = ensure_text(hosts_entry)
+        if hosts_entry and isinstance(hosts_entry, str):
             entry = hosts_entry.strip()
             if not entry or not entry[0] or entry[0] == "\n":
                 return 'blank'
@@ -137,9 +124,6 @@ class HostsEntry(object):
         :param entry: A line from the hosts file
         :return: An instance of HostsEntry
         """
-        # Ensure the entry is Unicode text
-        entry = ensure_text(entry)
-        
         split_line = entry.split('#', 1)
         line = split_line[0].strip().split()
         inline_comment = split_line[1].strip() if len(split_line) == 2 else None
@@ -155,7 +139,7 @@ class HostsEntry(object):
 
 class Hosts(object):
     """ A hosts file. """
-    __slots__ = ['path','entries']
+    __slots__ = ['path', 'entries']
 
     def __init__(self, path=None, entries=None):
         """
@@ -180,14 +164,11 @@ class Hosts(object):
             self.path, self.entries
         )
 
-    def __unicode__(self):
+    def __str__(self):
         output = ('PATH:{0}\n'.format(self.path))
         for entry in self.entries:
-            output += entry.__unicode__() + "\n"
+            output += str(entry) + "\n"
         return output
-
-    def __str__(self):
-        return native_string(self.__unicode__())
 
     def count(self):
         """ Get a count of the number of host entries
@@ -232,7 +213,7 @@ class Hosts(object):
         }
         output_file_path = path if path else self.path
         try:
-            with safe_open(output_file_path, mode, encoding='utf-8') as hosts_file:
+            with open(output_file_path, mode, encoding='utf-8') as hosts_file:
                 for entry in self.entries:
                     if entry.entry_type == 'comment':
                         hosts_file.write(entry.comment + "\n")
@@ -248,13 +229,15 @@ class Hosts(object):
                                 " # " + entry.comment if entry.comment else "",
                             )
                         )
-                        key = 'ipv6_entries_written' if entry.entry_type == 'ipv6' else 'ipv4_entries_written'
+                        key = ('ipv6_entries_written'
+                               if entry.entry_type == 'ipv6'
+                               else 'ipv4_entries_written')
                         counters[key] += 1
                     counters['total_written'] += 1
         except Exception as exc:
-            # Include the cause for debugging; avoid Py3-only "raise from"
-            raise UnableToWriteHosts(str(exc))
+            raise UnableToWriteHosts(str(exc)) from exc
         return counters
+
     @staticmethod
     def get_hosts_by_url(url=None):
         """
@@ -277,7 +260,8 @@ class Hosts(object):
                  Otherwise, False.
         """
         for name in (names or [None]):
-            if self.find_all_matching(address=address, name=name, comment=comment):
+            if self.find_all_matching(address=address, name=name,
+                                      comment=comment):
                 return True
 
         if comment:
@@ -334,20 +318,16 @@ class Hosts(object):
         :return: Counts reflecting the attempted additions
         """
         file_contents = self.get_hosts_by_url(url=url)
-        # Handle both Python 2 and 3 URL content; utf-8-sig strips a BOM if present
-        if hasattr(file_contents, 'decode'):
+        if isinstance(file_contents, bytes):
             file_contents = file_contents.decode('utf-8-sig')
-        file_contents = ensure_text(file_contents)
-        if file_contents.startswith(u'\ufeff'):
-            file_contents = file_contents.lstrip(u'\ufeff')
+        if file_contents.startswith('\ufeff'):
+            file_contents = file_contents.lstrip('\ufeff')
         file_contents = file_contents.rstrip().replace('^M', '\n')
         file_contents = file_contents.rstrip().replace('\r\n', '\n')
         lines = file_contents.split('\n')
         skipped = 0
         import_entries = []
         for line in lines:
-            # Ensure each line is Unicode text
-            line = ensure_text(line)
             stripped_entry = line.strip()
             if (not stripped_entry) or (stripped_entry.startswith('#')):
                 skipped += 1
@@ -375,10 +355,8 @@ class Hosts(object):
         invalid_count = 0
         if is_readable(import_file_path):
             import_entries = []
-            with safe_open(import_file_path, 'r', encoding='utf-8-sig') as infile:
+            with open(import_file_path, 'r', encoding='utf-8-sig') as infile:
                 for line in infile:
-                    # Ensure line is Unicode text
-                    line = ensure_text(line)
                     stripped_entry = line.strip()
                     if (not stripped_entry) or (stripped_entry.startswith('#')):
                         skipped += 1
@@ -541,11 +519,9 @@ class Hosts(object):
         """
         try:
             # utf-8-sig skips a leading UTF-8 BOM (common on Windows editors)
-            with safe_open(self.path, 'r', encoding='utf-8-sig') as hosts_file:
+            with open(self.path, 'r', encoding='utf-8-sig') as hosts_file:
                 hosts_entries = [line for line in hosts_file]
                 for hosts_entry in hosts_entries:
-                    # Ensure line is Unicode text
-                    hosts_entry = ensure_text(hosts_entry)
                     entry_type = HostsEntry.get_entry_type(hosts_entry)
                     if entry_type == "comment":
                         hosts_entry = hosts_entry.replace("\r", "")
