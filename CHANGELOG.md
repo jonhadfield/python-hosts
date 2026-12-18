@@ -1,6 +1,10 @@
 Changelog
 =========
 
+2.0.1
+
+- Refresh README, project description, and keywords for clearer packaging metadata.
+
 2.0.0
 
 - **Breaking:** Drop Python 2.7 support; require Python 3.10+.

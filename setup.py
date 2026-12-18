@@ -4,7 +4,7 @@ import os
 import sys
 
 from setuptools import setup
-version = "2.0.0"
+version = "2.0.1"
 
 if sys.argv[-1] == 'publish':
     # Prefer modern packaging tools when available.
