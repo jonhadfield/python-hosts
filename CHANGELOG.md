@@ -4,6 +4,7 @@ Changelog
 2.0.1
 
 - Refresh README, project description, and keywords for clearer packaging metadata.
+- Modernize Read the Docs with Furo branding, guides, API layout, and ``.readthedocs.yaml``.
 
 2.0.0
 

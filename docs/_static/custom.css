@@ -1,0 +1,86 @@
+/* Load expressive fonts used by Furo CSS variables in conf.py */
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+/* Landing hero */
+.hero {
+  margin: 0 0 2.5rem;
+  padding: 1.75rem 1.5rem;
+  border-radius: 0.75rem;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(3, 105, 161, 0.14), transparent 55%),
+    radial-gradient(100% 120% at 100% 0%, rgba(3, 105, 161, 0.08), transparent 50%),
+    var(--color-background-secondary);
+  border: 1px solid var(--color-background-border);
+}
+
+.hero h1 {
+  margin-top: 0;
+  margin-bottom: 0.35rem;
+  font-size: 2.4rem;
+  letter-spacing: -0.03em;
+}
+
+.hero .tagline {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  color: var(--color-foreground-secondary);
+  max-width: 42rem;
+}
+
+.hero .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hero .meta li {
+  margin: 0;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--color-brand-primary);
+  background: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-brand-primary) 22%, transparent);
+}
+
+/* Feature grid on the home page */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.feature-grid .feature {
+  margin: 0;
+  padding: 1rem 1.1rem;
+  border-radius: 0.6rem;
+  background: var(--color-background-secondary);
+  border: 1px solid var(--color-background-border);
+}
+
+.feature-grid .feature strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--color-foreground-primary);
+}
+
+.feature-grid .feature p {
+  margin: 0;
+  color: var(--color-foreground-secondary);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+article .sig {
+  border-radius: 0.35rem;
+}
+
+div.highlight {
+  border-radius: 0.5rem;
+}

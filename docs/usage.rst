@@ -4,39 +4,58 @@ Usage
 Basic operations
 ----------------
 
-Create an instance of a hosts file (the default path for the current platform
-is used when ``path`` is not supplied)::
+Create a ``Hosts`` instance. When ``path`` is omitted, the platform default
+hosts file is used::
 
     from python_hosts import Hosts, HostsEntry
-    my_hosts = Hosts()
+
+    hosts = Hosts()
 
 Add an entry::
 
-    new_entry = HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['example.com', 'example'])
-    my_hosts.add([new_entry])
+    hosts.add([
+        HostsEntry(
+            entry_type='ipv4',
+            address='1.2.3.4',
+            names=['example.com', 'example'],
+        )
+    ])
 
 Remove entries by address or name::
 
-    my_hosts.remove_all_matching(address='1.2.3.4')
-    my_hosts.remove_all_matching(name='example.com')
+    hosts.remove_all_matching(address='1.2.3.4')
+    hosts.remove_all_matching(name='example.com')
 
 Write changes back to disk::
 
-    my_hosts.write()
+    hosts.write()
 
-Additional features
--------------------
+Import from a file or URL
+-------------------------
 
-Import entries from a file or URL::
+::
 
-    my_hosts.import_file('extra_hosts')
-    my_hosts.import_url('https://example.com/hosts')
+    hosts.import_file('extra_hosts')
+    hosts.import_url('https://example.com/hosts')
+    hosts.write()
 
-Check if a host entry exists::
+Query and merge
+---------------
 
-    my_hosts.exists(address='1.2.3.4')
+Check whether an entry exists::
 
-Merge names with an existing entry while keeping the same address::
+    hosts.exists(address='1.2.3.4')
 
-    new_entry = HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['alias'])
-    my_hosts.add([new_entry], merge_names=True)
+Merge names onto an existing address instead of replacing it::
+
+    hosts.add([
+        HostsEntry(entry_type='ipv4', address='1.2.3.4', names=['alias'])
+    ], merge_names=True)
+    hosts.write()
+
+Custom hosts path
+-----------------
+
+Point at any hosts-like file::
+
+    hosts = Hosts(path='/tmp/my_hosts')
