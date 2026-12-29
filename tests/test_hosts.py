@@ -883,3 +883,16 @@ def test_add_batch_merge_names_across_same_call(tmpdir):
     assert 'first.com' in names
     assert 'second.com' in names
     assert 'third.com' in names
+
+
+def test_hosts_file_with_address_only_lines(tmpdir):
+    """Address-only lines must not abort loading the whole hosts file."""
+    hosts_file = tmpdir.mkdir("etc").join("hosts")
+    hosts_file.write(
+        "192.0.2.1\n"
+        "2001:db8::1 # no names here\n"
+        "192.0.2.2 valid.example\n"
+    )
+    hosts = Hosts(path=hosts_file.strpath)
+    assert hosts.count() == 1
+    assert hosts.exists(names=['valid.example'])
