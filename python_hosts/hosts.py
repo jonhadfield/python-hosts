@@ -538,6 +538,10 @@ class Hosts(object):
                             comment = split_entry[1].strip()
                         stripped_name_list = [name.strip() for name in
                                               chunked_entry[1:]]
+                        if not stripped_name_list:
+                            # Address-only line: not a usable entry, skip it
+                            # instead of aborting the whole file load.
+                            continue
 
                         self.entries.append(
                             HostsEntry(
