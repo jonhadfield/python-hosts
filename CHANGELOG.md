@@ -1,6 +1,10 @@
 Changelog
 =========
 
+2.0.2
+
+- Skip address-only lines when loading a hosts file so one incomplete line no longer aborts the rest of the file.
+
 2.0.1
 
 - Refresh README, project description, and keywords for clearer packaging metadata.

@@ -6,7 +6,7 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
 # Keep in sync with setup.py
-release = '2.0.1'
+release = '2.0.2'
 version = '2.0'
 
 # -- Project information -----------------------------------------------------
